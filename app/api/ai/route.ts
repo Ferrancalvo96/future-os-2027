@@ -1,0 +1,94 @@
+export const maxDuration = 180;
+const key = process.env.OPENAI_API_KEY;
+export function GET() {
+  return Response.json({ enabled: !!key });
+}
+export async function POST(req: Request) {
+  const error = (message: string, status: number) =>
+    Response.json({ error: message }, { status });
+  if (!key) return error("AI is unavailable. Use demo mode.", 503);
+  if (
+    !req.headers.get("content-type")?.startsWith("application/json") ||
+    req.headers.get("sec-fetch-site") === "cross-site"
+  )
+    return error("Invalid request.", 400);
+  try {
+    const { kind, input } = await req.json();
+    if (
+      typeof input !== "string" ||
+      !input.trim() ||
+      input.length > 6000 ||
+      !["chat", "plan", "image"].includes(kind)
+    )
+      return error("Check your input.", 400);
+    const image = kind === "image",
+      plan = kind === "plan";
+    const body = image
+      ? {
+          model: "gpt-image-1",
+          size: "1024x1024",
+          quality: "low",
+          prompt:
+            "Editorial cinematic photograph, warm natural light, no words, illustrating this aspiration: " +
+            input,
+        }
+      : {
+          model: "gpt-4.1-mini",
+          instructions: plan
+            ? "Work backwards from the December 2027 outcome to January. Return 12 specific measurable monthly actions in chronological order Jan-Dec 2027, under 110 characters each. Respect the motivation."
+            : "You are the user’s imagined December 2027 future self. Reflect their goals and progress. Give a concrete next step in under 90 words. Do not claim to predict events.",
+          input,
+          max_output_tokens: 900,
+          ...(plan
+            ? {
+                text: {
+                  format: {
+                    type: "json_schema",
+                    name: "roadmap",
+                    strict: true,
+                    schema: {
+                      type: "object",
+                      additionalProperties: false,
+                      required: ["actions"],
+                      properties: {
+                        actions: { type: "array", items: { type: "string" } },
+                      },
+                    },
+                  },
+                },
+              }
+            : {}),
+        };
+    const res = await fetch(
+      "https://api.openai.com/v1/" +
+        (image ? "images/generations" : "responses"),
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + key,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(150000),
+      },
+    );
+    if (!res.ok) throw Error();
+    const data = await res.json();
+    let result = image
+      ? data.data[0].b64_json
+      : data.output.find((o: { type: string }) => o.type === "message")
+          .content[0].text;
+    if (!result) throw Error();
+    if (plan) {
+      result = JSON.parse(result).actions;
+      if (
+        result.length !== 12 ||
+        !result.every((v: unknown) => typeof v === "string" && v.trim())
+      )
+        throw Error();
+    }
+    return Response.json({ result });
+  } catch {
+    return error("Generation failed. Try again or switch to demo mode.", 502);
+  }
+}
