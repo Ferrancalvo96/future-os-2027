@@ -1,4 +1,5 @@
 "use client";
+import {headersForAI} from "../../../lib/client"
 import { useEffect, useState, useRef } from "react";
 import {
   PanelsTopLeft,
@@ -36,7 +37,7 @@ const percent = (g: Goal) => Math.round((g.done.length / 12) * 100) + "%";
 async function ai(kind: string, input: string) {
   const r = await fetch("/api/ai", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: await headersForAI(),
     body: JSON.stringify({ kind, input }),
   });
   const d = await r.json();

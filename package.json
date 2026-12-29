@@ -1,12 +1,14 @@
 {
-  "name": "future-os-2027",
+  "name": "side-out",
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "test": "node test.mjs",
+    "test": "vitest run",
     "build": "next build --webpack",
     "start": "next start",
-    "dev": "next dev"
+    "dev": "next dev",
+    "lint": "eslint components lib app/api tests \"app/(side)\"",
+    "e2e": "node tests/browser.mjs && node test.mjs"
   },
   "repository": {
     "type": "git",
@@ -20,11 +22,15 @@
   "homepage": "https://github.com/Ferrancalvo96/future-os-2027#readme",
   "dependencies": {
     "@fontsource-variable/dm-sans": "^6.0.1",
+    "@fontsource-variable/inter": "^6.0.1",
     "@fontsource-variable/newsreader": "^6.0.2",
+    "@fontsource/instrument-serif": "^6.0.0",
+    "@supabase/supabase-js": "^2.121.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "date-fns": "^4.4.0",
     "lucide-react": "^1.96.0",
     "next": "^16.5.3",
     "playwright-core": "^1.66.1",
@@ -32,6 +38,16 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwindcss": "^4.3.5",
-    "typescript": "^5.9.3"
-  }
+    "three": "^0.188.0",
+    "typescript": "^5.9.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@types/three": "^0.188.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3",
+    "vitest": "^5.1.2"
+  },
+  "private": true
 }
