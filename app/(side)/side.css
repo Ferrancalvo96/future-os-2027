@@ -893,3 +893,22 @@ details {
   outline: 3px solid #758960;
   outline-offset: 3px;
 }
+.unseen {
+  margin: 18px 0 26px;
+  padding: 20px;
+  background: var(--bg);
+  border-radius: var(--r);
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.unseen > summary {
+  font: 28px/1.15 var(--serif);
+  letter-spacing: -0.02em;
+}
+.unseen fieldset {
+  min-inline-size: 0;
+}
+.unseen label {
+  display: block;
+  margin-top: 15px;
+}

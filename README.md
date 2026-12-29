@@ -63,3 +63,11 @@ Install via Add to Home Screen in iOS Safari or Install in a supporting desktop 
 ## Architecture and follow-up
 
 See [implementation plan](docs/IMPLEMENTATION_PLAN.md) and [contributor rules](AGENTS.md). Next App Router separates layouts. The shared store spans SIDE OUT navigation. Secondary modules and Three.js load on demand. Date grouping uses local civil dates. Recurring events retain their wall time through DST. Monthly recurrences skip missing dates. Editing a recurring item changes the series. Completion dates are stored separately. Calendar sync, OAuth and Spanish localization remain future work. Extract remaining English strings into a locale catalog before adding a language switch. Keep the shared record IDs stable when introducing external calendar mappings.
+
+## Unseen Tennis
+
+In /content, set the planning date, then open **Unseen Tennis · The Unseen Questions**. Load Vol. 01 for four editable production briefs without an API call. The date picks the Monday–Sunday week containing it. To plan January 4, 6, 8 and 10, 2027, select January 4 before loading. Dates can be changed individually. Changing the planning date does not move existing drafts.
+
+Configured accounts can submit one creative brief for a single Reel on the selected date or a coordinated week. Each generation consumes one authenticated quota request and may incur provider costs. OpenAI receives the typed direction and the editorial instructions. Avoid private details. No journal, metrics or previous posts are sent.
+
+Expand each title to review copy, cover and scene prompts. Export before leaving or save the batch in one workspace update. Unsaved edits are temporary. Duplicate titles on the same date are blocked. New records are scripted Reels pending approval. Open the saved entry to set its editorial review and production stage. These are manual labels. No action uploads media, schedules an Instagram post or grants ChatGPT access to the account. Review footage and obtain permission from identifiable people before publication.

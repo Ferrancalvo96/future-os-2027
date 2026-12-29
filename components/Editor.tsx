@@ -11,6 +11,9 @@ export default function Editor({ item, close }: { item: Item; close: () => void 
   const others = items.filter((y) => y.id !== x.id);
   const children = items.filter((y) => y.parent === x.id || y.goal === x.id || y.pillar === x.id);
   function submit() {
+    if (item.approval && !x.approval) return warn('Choose a review status.');
+    if (item.approval && x.approval !== 'Approved' && ['Scheduled', 'Published'].includes(x.stage))
+      return warn('Approve this brief before marking it scheduled or published.');
     if (x.kind === 'workout' && x.date > today && x.status === 'Completed')
       return warn('Choose Planned for future sessions.');
     if (

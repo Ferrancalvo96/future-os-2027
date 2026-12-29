@@ -1,4 +1,5 @@
 export const maxDuration = 180;
+import { reelFormat, reelInstructions, reelSchema, weekSchema } from '../../../lib/unseen';
 import { createClient } from '@supabase/supabase-js';
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL,
   anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -25,12 +26,14 @@ export async function POST(req: Request) {
       data: { user },
     } = await client.auth.getUser(auth.slice(7));
     if (!user) return error('Sign in again.', 401);
-    const { kind, input } = await req.json();
+    const { kind, input } = (await req.json().catch(() => ({}))) ?? {};
+    const weekly = kind === 'reelWeek',
+      reel = weekly || kind === 'reel';
     if (
       typeof input !== 'string' ||
       !input.trim() ||
-      input.length > 6000 ||
-      !['chat', 'plan', 'image', 'advice'].includes(kind)
+      input.length > (reel ? 2000 : 6000) ||
+      !['chat', 'plan', 'image', 'advice', 'reel', 'reelWeek'].includes(kind)
     )
       return error('Check your input.', 400);
     const limit = await client.rpc('reserve_request');
@@ -48,32 +51,39 @@ export async function POST(req: Request) {
         }
       : {
           model: 'gpt-4.1-mini',
-          instructions: plan
-            ? 'Work backwards from the December 2027 outcome to January. Return 12 specific measurable monthly actions in chronological order Jan-Dec 2027, under 110 characters each. Respect the motivation.'
-            : kind === 'advice'
-              ? 'You are SIDE OUT. Suggest a thoughtful practical plan in under 100 words. No diagnoses, invented facts or claims to have performed actions.'
-              : 'You are the user’s imagined December 2027 future self. Reflect their goals and progress. Give a concrete next step in under 90 words. Do not claim to predict events.',
+          instructions: reel
+            ? reelInstructions +
+              (weekly
+                ? ' Create a cohesive four-Reel collection. Monday: debate. Wednesday: recognition. Friday: reflection. Sunday: emotional connection. Vary the setting, framing, rhythm, question and sound between all four.'
+                : ' Create one original Reel.')
+            : plan
+              ? 'Work backwards from the December 2027 outcome to January. Return 12 specific measurable monthly actions in chronological order Jan-Dec 2027, under 110 characters each. Respect the motivation.'
+              : kind === 'advice'
+                ? 'You are SIDE OUT. Suggest a thoughtful practical plan in under 100 words. No diagnoses, invented facts or claims to have performed actions.'
+                : 'You are the user’s imagined December 2027 future self. Reflect their goals and progress. Give a concrete next step in under 90 words. Do not claim to predict events.',
           input,
-          max_output_tokens: 900,
-          ...(plan
-            ? {
-                text: {
-                  format: {
-                    type: 'json_schema',
-                    name: 'roadmap',
-                    strict: true,
-                    schema: {
-                      type: 'object',
-                      additionalProperties: false,
-                      required: ['actions'],
-                      properties: {
-                        actions: { type: 'array', items: { type: 'string' } },
+          max_output_tokens: weekly ? 8000 : reel ? 2400 : 900,
+          ...(reel
+            ? { store: false, text: { format: reelFormat(weekly) } }
+            : plan
+              ? {
+                  text: {
+                    format: {
+                      type: 'json_schema',
+                      name: 'roadmap',
+                      strict: true,
+                      schema: {
+                        type: 'object',
+                        additionalProperties: false,
+                        required: ['actions'],
+                        properties: {
+                          actions: { type: 'array', items: { type: 'string' } },
+                        },
                       },
                     },
                   },
-                },
-              }
-            : {}),
+                }
+              : {}),
         };
     const res = await fetch(
       'https://api.openai.com/v1/' + (image ? 'images/generations' : 'responses'),
@@ -93,6 +103,7 @@ export async function POST(req: Request) {
       ? data.data[0].b64_json
       : data.output.find((o: { type: string }) => o.type === 'message').content[0].text;
     if (!result) throw Error();
+    if (reel) result = (weekly ? weekSchema : reelSchema).parse(JSON.parse(result));
     if (plan) {
       result = JSON.parse(result).actions;
       if (result.length !== 12 || !result.every((v: unknown) => typeof v === 'string' && v.trim()))
