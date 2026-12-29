@@ -9,7 +9,7 @@ try {
   p.setDefaultTimeout(5000);
   const errors = [];
   p.on("pageerror", (e) => errors.push(e));
-  await p.goto(process.env.BASE_URL ?? "http://localhost:3000", { waitUntil: "networkidle" });
+  await p.goto((process.env.BASE_URL ?? "http://localhost:3000") + "/vision", { waitUntil: "networkidle" });
   await p.waitForTimeout(600);
   const click = (name) => p.getByRole("button", { name, exact: true }).click();
   await p.screenshot({ path: "/tmp/board.png" });

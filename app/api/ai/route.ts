@@ -1,5 +1,7 @@
 export const maxDuration = 180;
-const key = process.env.OPENAI_API_KEY;
+import {createClient} from '@supabase/supabase-js'
+const url=process.env.NEXT_PUBLIC_SUPABASE_URL,anon=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+const key = url&&anon&&process.env.OPENAI_API_KEY;
 export function GET() {
   return Response.json({ enabled: !!key });
 }
@@ -13,15 +15,22 @@ export async function POST(req: Request) {
   )
     return error("Invalid request.", 400);
   try {
-    const { kind, input } = await req.json();
+    const auth=req.headers.get('authorization')
+if(!auth?.startsWith('Bearer ')||!url||!anon)return error('Sign in to use AI.',401)
+const client=createClient(url,anon,{global:{headers:{Authorization:auth}},auth:{persistSession:false}})
+const {data:{user}}=await client.auth.getUser(auth.slice(7))
+if(!user)return error('Sign in again.',401)
+const { kind, input } = await req.json();
     if (
       typeof input !== "string" ||
       !input.trim() ||
       input.length > 6000 ||
-      !["chat", "plan", "image"].includes(kind)
+      !["chat", "plan", "image","advice"].includes(kind)
     )
       return error("Check your input.", 400);
-    const image = kind === "image",
+    const limit=await client.rpc('reserve_request')
+if(limit.error||!limit.data)return error('AI limit reached or service unavailable.',429)
+const image = kind === "image",
       plan = kind === "plan";
     const body = image
       ? {
@@ -36,7 +45,7 @@ export async function POST(req: Request) {
           model: "gpt-4.1-mini",
           instructions: plan
             ? "Work backwards from the December 2027 outcome to January. Return 12 specific measurable monthly actions in chronological order Jan-Dec 2027, under 110 characters each. Respect the motivation."
-            : "You are the user’s imagined December 2027 future self. Reflect their goals and progress. Give a concrete next step in under 90 words. Do not claim to predict events.",
+            :kind==='advice'?'You are SIDE OUT. Suggest a thoughtful practical plan in under 100 words. No diagnoses, invented facts or claims to have performed actions.': "You are the user’s imagined December 2027 future self. Reflect their goals and progress. Give a concrete next step in under 90 words. Do not claim to predict events.",
           input,
           max_output_tokens: 900,
           ...(plan
