@@ -357,6 +357,7 @@ export default function Modules() {
                   x.time,
                   x.type,
                   x.stage,
+                  x.approval,
                   x.status,
                   x.result,
                   x.distance && x.distance + ' ' + x.unit,

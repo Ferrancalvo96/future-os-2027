@@ -256,6 +256,16 @@ export function fields(x: Item): Field[] {
     post: [
       date,
       ['stage', 'Production stage', stages],
+      ...(x.approval
+        ? [
+            [
+              'approval',
+              'Editorial review',
+              ['Pending approval', 'Changes requested', 'Approved'],
+            ] as Field,
+            ['cover', 'Cover direction', 'area'] as Field,
+          ]
+        : []),
       ['topic', 'Content pillar', content],
       [
         'format',
