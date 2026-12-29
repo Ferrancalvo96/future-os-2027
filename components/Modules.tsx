@@ -1,3 +1,4 @@
+import UnseenStudio from './UnseenStudio';
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { types, stages, pipeline } from '../lib/forms';
@@ -227,6 +228,7 @@ export default function Modules() {
         )}
         {space === 'content' && (
           <>
+            <UnseenStudio date={date} />
             <small>Published this month</small>
             <Stats
               data={{
