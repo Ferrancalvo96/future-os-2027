@@ -11,13 +11,13 @@ npm ci
 npm run dev
 ```
 
-Visit http://localhost:3000. No credentials are needed. Try opening a photo, checking a monthly action and reviewing Progress. Export downloads a PNG with goal titles and completion percentages.
+Visit http://localhost:3000/vision. No credentials are needed. Try opening a photo, checking a monthly action and reviewing Progress. Export downloads a PNG with goal titles and completion percentages.
 
 Select **Demo mode → Open personal board** to start with your own outcome, motivation, life area and image. The workspace menu switches between the sample and personal boards. Choose **Roadmap → Edit goal → Edit monthly actions** to refine each step. Editing a title preserves the existing plan. Each checked action counts equally toward progress.
 
 ## Optional OpenAI integration
 
-Set OPENAI_API_KEY in an untracked .env.local file and restart. Never prefix the variable with NEXT_PUBLIC_. Choose **Demo mode → Switch to AI mode**. This setting resets on refresh to avoid unexpected charges.
+Configure Supabase, sign in via /login and set OPENAI_API_KEY in an untracked .env.local file as described in the SIDE OUT README. Never prefix the variable with NEXT_PUBLIC_. Choose **Demo mode → Switch to AI mode**. This setting resets on refresh to avoid unexpected charges.
 
 - Create goal requests twelve actions planned backwards from December 2027 through the Responses API using gpt-4.1-mini.
 - Generate image requests a square photo from gpt-image-1. Generate each goal image separately before saving. Access may require organization verification.
@@ -32,14 +32,14 @@ Goals, compressed images and progress use localStorage on this browser and origi
 npm run build
 npm start
 # In another terminal
-npm test
+node test.mjs
 ```
 
 The Playwright smoke test uses a fresh browser context. Set CHROME_PATH to a Chromium executable if it differs from /usr/bin/chromium. Set BASE_URL for a different local port. Tests cover the demo, not paid model calls.
 
 ## Vercel
 
-Import this GitHub repository as a Next.js project, keep the root directory and default build settings, then deploy. Leave OPENAI_API_KEY unset for a public demo. For private AI use, enable deployment protection before adding the secret in Vercel project settings and redeploy. Allow up to 180 seconds for generation. The server route does not implement user authentication or per-user quotas. Protect access and configure spending controls before enabling paid requests. AI mode transmits the relevant goal details or chat to OpenAI.
+Import this GitHub repository as a Next.js project, keep the root directory and default build settings, then deploy. Leave OPENAI_API_KEY unset for a public demo. For private AI use, enable deployment protection before adding the secret in Vercel project settings and redeploy. Allow up to 180 seconds for generation. The shared route verifies Supabase users and applies per-user quotas. Protect access and configure spending controls before enabling paid requests. AI mode transmits the relevant goal details or chat to OpenAI.
 
 ## Photography
 
