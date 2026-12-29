@@ -1,4 +1,4 @@
-import '@fontsource-variable/inter/latin.css'
+import '@fontsource-variable/inter/index.css'
 import '@fontsource/instrument-serif/latin-400.css'
 import '@fontsource/instrument-serif/latin-400-italic.css'
 import './side.css'
