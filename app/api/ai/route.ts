@@ -1,4 +1,5 @@
 export const maxDuration = 180;
+import { reelFormat, reelInstructions, reelSchema } from '../../../lib/unseen';
 import { createClient } from '@supabase/supabase-js';
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL,
   anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -30,7 +31,7 @@ export async function POST(req: Request) {
       typeof input !== 'string' ||
       !input.trim() ||
       input.length > 6000 ||
-      !['chat', 'plan', 'image', 'advice'].includes(kind)
+      !['chat', 'plan', 'image', 'advice', 'reel'].includes(kind)
     )
       return error('Check your input.', 400);
     const limit = await client.rpc('reserve_request');
@@ -48,14 +49,14 @@ export async function POST(req: Request) {
         }
       : {
           model: 'gpt-4.1-mini',
-          instructions: plan
+          instructions: kind === 'reel' ? reelInstructions : plan
             ? 'Work backwards from the December 2027 outcome to January. Return 12 specific measurable monthly actions in chronological order Jan-Dec 2027, under 110 characters each. Respect the motivation.'
             : kind === 'advice'
               ? 'You are SIDE OUT. Suggest a thoughtful practical plan in under 100 words. No diagnoses, invented facts or claims to have performed actions.'
               : 'You are the user’s imagined December 2027 future self. Reflect their goals and progress. Give a concrete next step in under 90 words. Do not claim to predict events.',
           input,
-          max_output_tokens: 900,
-          ...(plan
+          max_output_tokens: kind === 'reel' ? 2400 : 900,
+          ...(kind === 'reel' ? { text: { format: reelFormat } } : plan
             ? {
                 text: {
                   format: {
@@ -93,6 +94,7 @@ export async function POST(req: Request) {
       ? data.data[0].b64_json
       : data.output.find((o: { type: string }) => o.type === 'message').content[0].text;
     if (!result) throw Error();
+    if (kind === 'reel') result = reelSchema.parse(JSON.parse(result));
     if (plan) {
       result = JSON.parse(result).actions;
       if (result.length !== 12 || !result.every((v: unknown) => typeof v === 'string' && v.trim()))
